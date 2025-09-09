@@ -1,0 +1,52 @@
+import { useState, useEffect } from "react";
+import * as TableroServices from "../../services/tablero.services";
+
+export interface ComponentProps {
+  junta_id?: number;
+}
+
+export const Tablero = ({ junta_id }: ComponentProps) => {
+  const [response, setResponse] = useState([]);
+  const [message, setMessage] = useState(null);
+
+  const consultarAPI = async () => {
+    try {
+      const { data }: any = await TableroServices.getAllId(junta_id);
+      await setResponse(data.data);
+    } catch (error: any) {
+      await setMessage(error.response.data.message || "Información incorrecta");
+    }
+  };
+
+  useEffect(() => {
+    consultarAPI();
+  }, []);
+
+  return (
+    <div className="card">
+      <div className="p-1">
+        <div className="card-header flex justify-between items-center">
+          <h4 className="card-title">Movimientos</h4>
+        </div>
+        <div className="relative overflow-x-auto">
+          <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+            <thead className="bg-light/40 border-b border-gray-100 dark:bg-light/5 dark:border-b-gray-700">
+              <tr>
+                <th className="py-1.5 px-4">Nombre</th>
+                <th className="py-1.5 px-4">Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              {response.map((item, index) => (
+                <tr key={index}>
+                  <td className="p-2">{item.nombre}</td>
+                  <td className="p-2">{item.valor}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
